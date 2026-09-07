@@ -25,9 +25,19 @@
 
 #define AGENT_CAPABILITY        "DisplayYesNo"
 
+// mce drops a blanking pause 60 s after the last request, and immediately when
+// the requesting client leaves the bus. Renew well inside that.
+static const int BLANKING_PAUSE_RENEW_MS = 30 * 1000;
+
 BluetoothAgent::BluetoothAgent(QObject *parent) : QObject(parent)
 {
     m_mceDbus = new QDBusInterface("com.nokia.mce", "/com/nokia/mce/request", "com.nokia.mce.request", QDBusConnection::systemBus());
+
+    m_blankingPauseTimer = new QTimer(this);
+    m_blankingPauseTimer->setInterval(BLANKING_PAUSE_RENEW_MS);
+    connect(m_blankingPauseTimer, &QTimer::timeout, this, [this]() {
+        m_mceDbus->asyncCall("req_display_blanking_pause");
+    });
     QDBusConnection bus = QDBusConnection::systemBus();
     mPath = "/org/nemomobile/lipstick/agent";
     bus.registerObject(mPath, this, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllProperties);
@@ -42,6 +52,11 @@ BluetoothAgent::BluetoothAgent(QObject *parent) : QObject(parent)
     state = Idle;
     pinCode = "";
     passkey = 0;
+}
+
+BluetoothAgent::~BluetoothAgent()
+{
+    resumeBlanking();
 }
 
 void BluetoothAgent::serviceRegistered(const QString&)
@@ -126,15 +141,42 @@ void BluetoothAgent::setWindowVisible(bool visible)
     m_visible = visible;
     if (visible) {
         // Keep the screen on and unlocked for the duration of the pairing
-        m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(3)));
         m_mceDbus->asyncCall("req_tklock_mode_change", "unlocked");
-        m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(1)));
+        pauseBlanking();
     } else {
-        m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(0)));
+        resumeBlanking();
         m_mceDbus->asyncCall("req_tklock_mode_change", "locked");
-        m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(0)));
     }
     emit windowVisibleChanged();
+}
+
+// Hold the display on for as long as the pairing dialog is up.
+//
+// This used to write two *persistent* mce settings -- inhibit_blank_mode=3 and
+// tklock_blank_disable=1 -- and clear them again in the else branch above.
+// That branch only runs if bluez calls Cancel()/Release() or the QML reaches
+// Idle: a launcher killed or restarted while the dialog was up left the watch
+// unable to blank its display at all, forever, across reboots, because mce
+// saves those settings to /var/lib/mce/builtin-gconf.values. Measured on an
+// affected Huawei Watch 2: the panel lit for 58% of the day, 42% of the
+// battery -- more than an hour of GPS and heart-rate recording cost.
+//
+// A blanking pause is the scoped equivalent: mce expires it 60 s after the
+// last request and drops it the moment this process leaves the bus, so the
+// worst case is a display that stays on for one extra minute.
+//
+// mce refuses a blanking pause while the touchscreen lock is on, which is why
+// this has to follow the tklock change above.
+void BluetoothAgent::pauseBlanking()
+{
+    m_mceDbus->asyncCall("req_display_blanking_pause");
+    m_blankingPauseTimer->start();
+}
+
+void BluetoothAgent::resumeBlanking()
+{
+    m_blankingPauseTimer->stop();
+    m_mceDbus->asyncCall("req_display_cancel_blanking_pause");
 }
 
 void BluetoothAgent::userAccepts()

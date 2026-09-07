@@ -24,6 +24,7 @@
 #include <QDBusObjectPath>
 #include <QDBusServiceWatcher>
 #include <QDBusMessage>
+#include <QTimer>
 
 class BluetoothAgent : public QObject, protected QDBusContext
 {
@@ -41,6 +42,7 @@ public:
     Q_INVOKABLE void userCancels();
 
     BluetoothAgent(QObject *parent = 0);
+    ~BluetoothAgent();
     QDBusObjectPath getPath();
 
     bool windowVisible() const;
@@ -75,6 +77,7 @@ signals:
 
 private:
     QDBusInterface *m_mceDbus;
+    QTimer *m_blankingPauseTimer;
     QString mPath;
     bool m_visible = false;
     State state;
@@ -87,6 +90,8 @@ private:
 
     void setTrusted(QDBusObjectPath path);
     void reject();
+    void pauseBlanking();
+    void resumeBlanking();
 
 private slots:
     void serviceRegistered(const QString& name);
