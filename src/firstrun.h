@@ -32,6 +32,7 @@
 
 #include <QObject>
 #include <QDBusInterface>
+#include <QTimer>
 #include <MDConfItem>
 
 class FirstRun : public QObject
@@ -39,13 +40,18 @@ class FirstRun : public QObject
     Q_OBJECT
 public:
     FirstRun();
+    ~FirstRun();
 
     Q_INVOKABLE bool isFirstRun();
     Q_INVOKABLE void startFirstRun();
     Q_INVOKABLE void stopFirstRun();
 
 private:
+    void pauseBlanking();
+    void resumeBlanking();
+
     QDBusInterface *m_mceDbus;
+    QTimer *m_blankingPauseTimer;
     MDConfItem *firstRunDone;
 };
 

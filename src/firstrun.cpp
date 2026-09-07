@@ -33,10 +33,34 @@
 #include <QDBusPendingCall>
 #include <QDBusVariant>
 
+// mce drops a blanking pause 60 s after the last request, and immediately when
+// the requesting client leaves the bus. Renew well inside that.
+static const int BLANKING_PAUSE_RENEW_MS = 30 * 1000;
+
 FirstRun::FirstRun()
 {
     m_mceDbus = new QDBusInterface("com.nokia.mce", "/com/nokia/mce/request", "com.nokia.mce.request", QDBusConnection::systemBus());
     firstRunDone = new MDConfItem("/org/asteroidos/launcher/firstRunDone", this);
+
+    m_blankingPauseTimer = new QTimer(this);
+    m_blankingPauseTimer->setInterval(BLANKING_PAUSE_RENEW_MS);
+    connect(m_blankingPauseTimer, &QTimer::timeout, this, [this]() {
+        m_mceDbus->asyncCall("req_display_blanking_pause");
+    });
+
+    // Earlier versions kept the display on by writing two *persistent* mce
+    // settings and cleared them only when the tutorial was finished. A
+    // launcher killed anywhere in between left the watch unable to blank its
+    // display at all -- forever, across reboots, because these are saved to
+    // /var/lib/mce/builtin-gconf.values. Clear them once at startup so an
+    // already-affected watch heals on upgrade; nothing here sets them now.
+    m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(0)));
+    m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(0)));
+}
+
+FirstRun::~FirstRun()
+{
+    resumeBlanking();
 }
 
 bool FirstRun::isFirstRun()
@@ -46,17 +70,29 @@ bool FirstRun::isFirstRun()
 
 void FirstRun::startFirstRun()
 {
-    m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(3)));
     m_mceDbus->asyncCall("req_tklock_mode_change", "unlocked");
-    m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(1)));
+    pauseBlanking();
 }
 
 void FirstRun::stopFirstRun()
 {
-    m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/display/inhibit_blank_mode").path(), QVariant::fromValue(QDBusVariant(0)));
+    resumeBlanking();
     m_mceDbus->asyncCall("req_tklock_mode_change", "locked");
-    m_mceDbus->asyncCall("set_config", QDBusObjectPath("/system/osso/dsm/locks/tklock_blank_disable").path(), QVariant::fromValue(QDBusVariant(0)));
 
     firstRunDone->set(true);
+}
+
+// mce refuses a blanking pause while the touchscreen lock is on, which is why
+// this has to follow the tklock change above.
+void FirstRun::pauseBlanking()
+{
+    m_mceDbus->asyncCall("req_display_blanking_pause");
+    m_blankingPauseTimer->start();
+}
+
+void FirstRun::resumeBlanking()
+{
+    m_blankingPauseTimer->stop();
+    m_mceDbus->asyncCall("req_display_cancel_blanking_pause");
 }
 
