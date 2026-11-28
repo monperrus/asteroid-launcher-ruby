@@ -233,6 +233,24 @@ Item {
         bus: DBus.SystemBus
     }
 
+    // Watch audio (sawfish): a root unit brings the sound card up and down;
+    // polkit lets ceres start and stop that one unit.
+    DBusInterface {
+        id: systemdDBus
+        bus: DBus.SystemBus
+        service: "org.freedesktop.systemd1"
+        path: "/org/freedesktop/systemd1"
+        iface: "org.freedesktop.systemd1.Manager"
+    }
+
+    DBusInterface {
+        id: watchAudioUnit
+        bus: DBus.SystemBus
+        service: "org.freedesktop.systemd1"
+        path: "/org/freedesktop/systemd1/unit/watch_2daudio_2eservice"
+        iface: "org.freedesktop.systemd1.Unit"
+    }
+
     DBusInterface {
         id: login1DBus
         bus: DBus.SystemBus
@@ -370,7 +388,8 @@ Item {
             "powerOffToggle": powerOffToggleComponent,
             "rebootToggle": rebootToggleComponent,
             "musicButton": musicButtonComponent,
-            "flashlightButton": flashlightButtonComponent
+            "flashlightButton": flashlightButtonComponent,
+            "audioToggle": audioToggleComponent
         };
 
         if (DeviceSpecs.hasWlan) {
@@ -382,7 +401,8 @@ Item {
 
         const toggles = {};
         for (const key in map) {
-            if (toggleEnabled.value[key]) {
+            // audioToggle is newer than the stored dconf map: on unless set to false there
+            if (toggleEnabled.value[key] || (key === "audioToggle" && toggleEnabled.value[key] !== false)) {
                 toggles[key] = map[key];
             }
         }
@@ -481,7 +501,13 @@ Item {
         }
 
         readonly property var allToggles: {
-            return sliderToggles.value
+            // audioToggle is newer than the stored dconf list: shown after the sound toggle when absent
+            let ids = sliderToggles.value.slice()
+            if (ids.indexOf("audioToggle") < 0) {
+                const at = ids.indexOf("soundToggle")
+                ids.splice(at < 0 ? ids.length : at + 1, 0, "audioToggle")
+            }
+            return ids
                 .map(id => toggleRegistry[id])
                 .filter(Boolean)
         }
@@ -828,6 +854,41 @@ Item {
             onClicked: {
                 btStatus.powered = !checked
             }
+        }
+    }
+
+    Component {
+        id: audioToggleComponent
+        QuickPanelToggle {
+            id: audioToggle
+            icon: "ios-mic-outline"
+            checkable: true
+            // ActiveState of watch-audio.service: "active" = sound card up
+            property string unitState: "inactive"
+            property bool busy: unitState === "activating" || unitState === "deactivating" || pending.running
+            checked: unitState === "active" || unitState === "activating"
+            opacity: busy ? 0.5 : 1.0
+
+            function refresh() {
+                const st = watchAudioUnit.getProperty("ActiveState")
+                unitState = st ? st : "inactive"
+            }
+
+            onClicked: {
+                if (busy) return
+                systemdDBus.call(checked ? "StopUnit" : "StartUnit", ["watch-audio.service", "replace"])
+                unitState = checked ? "deactivating" : "activating"
+                pending.restart()
+            }
+
+            Timer {  // a start takes a few seconds; poll while the panel is shown or a switch is pending
+                interval: 1000
+                repeat: true
+                running: rootitem.visible || pending.running
+                triggeredOnStart: true
+                onTriggered: audioToggle.refresh()
+            }
+            Timer { id: pending; interval: 20000 }
         }
     }
 
