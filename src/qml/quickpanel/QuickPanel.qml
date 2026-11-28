@@ -234,7 +234,8 @@ Item {
     }
 
     // Watch audio (sawfish): a root unit brings the sound card up and down;
-    // polkit lets ceres start and stop that one unit.
+    // polkit lets ceres start and stop that one unit; its scripts report the
+    // state in watchAudioState.
     DBusInterface {
         id: systemdDBus
         bus: DBus.SystemBus
@@ -243,12 +244,10 @@ Item {
         iface: "org.freedesktop.systemd1.Manager"
     }
 
-    DBusInterface {
-        id: watchAudioUnit
-        bus: DBus.SystemBus
-        service: "org.freedesktop.systemd1"
-        path: "/org/freedesktop/systemd1/unit/watch_2daudio_2eservice"
-        iface: "org.freedesktop.systemd1.Unit"
+    ConfigurationValue {
+        id: watchAudioState
+        key: "/desktop/asteroid/quickpanel/watch-audio-state"
+        defaultValue: "inactive"
     }
 
     DBusInterface {
@@ -863,32 +862,33 @@ Item {
             id: audioToggle
             icon: "ios-mic-outline"
             checkable: true
-            // ActiveState of watch-audio.service: "active" = sound card up
-            property string unitState: "inactive"
-            property bool busy: unitState === "activating" || unitState === "deactivating" || pending.running
-            checked: unitState === "active" || unitState === "activating"
+            // Written as ceres by watch-audio.service's scripts: activating, active,
+            // deactivating, inactive. A dconf key rather than the unit's ActiveState:
+            // this Nemo.DBus returns D-Bus variants to QML unconverted.
+            readonly property string unitState: watchAudioState.value
+            property string pending: ""   // "on"/"off" between a tap and the scripts' answer
+            readonly property bool busy: pending !== "" || unitState === "activating" || unitState === "deactivating"
+            checked: pending === "on" || (pending === "" && (unitState === "active" || unitState === "activating"))
             opacity: busy ? 0.5 : 1.0
 
-            function refresh() {
-                const st = watchAudioUnit.getProperty("ActiveState")
-                unitState = st ? st : "inactive"
-            }
+            onUnitStateChanged: if (unitState === "active" || unitState === "inactive") pending = ""
 
             onClicked: {
                 if (busy) return
-                systemdDBus.call(checked ? "StopUnit" : "StartUnit", ["watch-audio.service", "replace"])
-                unitState = checked ? "deactivating" : "activating"
-                pending.restart()
+                const start = !(unitState === "active")
+                pending = start ? "on" : "off"
+                pendingTimeout.restart()
+                systemdDBus.call(start ? "StartUnit" : "StopUnit", ["watch-audio.service", "replace"])
             }
 
-            Timer {  // a start takes a few seconds; poll while the panel is shown or a switch is pending
-                interval: 1000
-                repeat: true
-                running: rootitem.visible || pending.running
-                triggeredOnStart: true
-                onTriggered: audioToggle.refresh()
-            }
-            Timer { id: pending; interval: 20000 }
+            Timer { id: pendingTimeout; interval: 30000; onTriggered: audioToggle.pending = "" }
+
+            // After a reboot the unit is not loaded (GetUnit fails) while the key may
+            // still say active from before: correct it.
+            Component.onCompleted: systemdDBus.typedCall("GetUnit",
+                [{ "type": "s", "value": "watch-audio.service" }],
+                function (path) {},
+                function (error) { if (watchAudioState.value !== "inactive") watchAudioState.value = "inactive" })
         }
     }
 
