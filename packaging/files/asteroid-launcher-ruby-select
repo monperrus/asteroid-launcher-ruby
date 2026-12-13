@@ -1,0 +1,39 @@
+#!/bin/sh
+# Start asteroid-launcher-ruby when it can run on this system, else the stock
+# launcher, so a Qt upgrade under it never leaves a dark watch. "Can run":
+# every package in the stamp (Qt, built against) has that version in opkg's
+# status, and the dynamic loader resolves all of its libraries.
+# Arguments are the stock launcher's; the reason goes to the journal.
+ruby=${RUBY_BIN:-/usr/bin/asteroid-launcher-ruby}
+stock=${STOCK_BIN:-/usr/bin/asteroid-launcher}
+stamp=${RUBY_STAMP:-/usr/share/asteroid-launcher-ruby/stamp}
+status=${OPKG_STATUS:-/var/lib/opkg/status}
+loader=${RUBY_LOADER:-/lib/ld-linux-armhf.so.3}
+
+why=
+if [ ! -x "$ruby" ]; then
+	why="$ruby missing"
+elif [ ! -r "$stamp" ]; then
+	why="$stamp missing"
+else
+	while read -r pkg want; do
+		[ -n "$pkg" ] || continue
+		have=$(awk -v p="$pkg" '/^Package: / { c = ($2 == p) } c && /^Version: / { print $2; exit }' "$status")
+		have=${have#*:}
+		have=${have%-r*}
+		if [ "$have" != "$want" ]; then
+			why="$pkg is ${have:-not installed}, built against $want"
+			break
+		fi
+	done <"$stamp"
+	if [ -z "$why" ] && "$loader" --list "$ruby" 2>&1 | grep -q 'not found'; then
+		why="unresolved libraries: $("$loader" --list "$ruby" 2>&1 | grep 'not found' | tr -s '\t\n' '  ')"
+	fi
+fi
+
+if [ -z "$why" ]; then
+	echo "asteroid-launcher-ruby-select: starting $ruby" >&2
+	exec "$ruby" "$@"
+fi
+echo "asteroid-launcher-ruby-select: starting the stock launcher: $why" >&2
+exec "$stock" "$@"

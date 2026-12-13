@@ -1,0 +1,26 @@
+# Feed packages the build needs on top of the SDK (headers, cmake files, and the
+# libraries they link against). One per line.
+timed
+timed-dev
+mlite
+mlite-dev
+libmce-qt6-1
+libmce-qt6-dev
+mcedevel-dev
+mce-dev
+libkeepalive1
+libkeepalive-dev
+libngf
+libngf-dev
+libngf-qt6-1
+libngf-qt6-dev
+libusb-moded-qt6-1
+libusb-moded-qt6-dev
+usb-moded-dev
+libasteroidapp6-2
+libasteroidapp6-dev
+libmdeclarativecache6-0
+libmdeclarativecache6-dev
+extra-cmake-modules
+extra-cmake-modules-dev
+dconf

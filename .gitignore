@@ -1,2 +1,3 @@
-build
-i18n/*.qm
+build/
+out/
+sdk.sha512

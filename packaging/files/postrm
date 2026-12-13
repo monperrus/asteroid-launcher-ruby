@@ -1,0 +1,2 @@
+#!/bin/sh
+runuser -u ceres -- env XDG_RUNTIME_DIR=/run/user/1000 systemctl --user daemon-reload 2>/dev/null || true
