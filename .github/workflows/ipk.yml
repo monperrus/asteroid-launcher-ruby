@@ -19,6 +19,8 @@ jobs:
           fetch-depth: 0
       - name: Test the selector
         run: sh tests/test-select.sh
+      - name: Host libraries the SDK's tools load (qsb needs libGLESv2)
+        run: sudo apt-get update -q && sudo apt-get install -y -q libgles2 libegl1
       - name: Make room for the SDK (11 GB installed)
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
       - name: SDK checksum
