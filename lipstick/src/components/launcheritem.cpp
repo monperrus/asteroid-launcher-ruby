@@ -1,0 +1,241 @@
+
+// This file is part of lipstick, a QML desktop library
+//
+// This library is free software; you can redistribute it and/or
+// modify it under the terms of the GNU Lesser General Public
+// License version 2.1 as published by the Free Software Foundation
+// and appearing in the file LICENSE.LGPL included in the packaging
+// of this file.
+//
+// This code is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Lesser General Public License for more details.
+//
+// Copyright (c) 2011, Robin Burchell
+// Copyright (c) 2012, Timur Kristóf <venemo@fedoraproject.org>
+
+#include <QDebug>
+#include <QProcess>
+#include <QFile>
+#include <QDir>
+#include <QSettings>
+#include <QTimerEvent>
+#include <QRegularExpression>
+#include <QRegularExpressionMatch>
+#include <mdesktopentry.h>
+
+#include "launcheritem.h"
+#include "launchermodel.h"
+
+LauncherItem::LauncherItem(const QString &filePath, QObject *parent)
+    : QObject(parent)
+    , _isLaunching(false)
+    , _customTitle("")
+    , _customIconFilename("")
+    , _serial(0)
+{
+    if (!filePath.isEmpty()) {
+        setFilePath(filePath);
+    }
+
+    // TODO: match the PID of the window thumbnails with the launcher processes
+    // Launching animation will be disabled if the window of the launched app shows up
+}
+
+LauncherItem::~LauncherItem()
+{
+}
+
+LauncherModel::ItemType LauncherItem::type() const
+{
+    return LauncherModel::Application;
+}
+
+void LauncherItem::setFilePath(const QString &filePath)
+{
+    if (!filePath.isEmpty() && QFile(filePath).exists()) {
+        _desktopEntry = QSharedPointer<MDesktopEntry>(new MDesktopEntry(filePath));
+    } else {
+        _desktopEntry.clear();
+    }
+
+    emit this->itemChanged();
+}
+
+QString LauncherItem::filePath() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->fileName() : QString();
+}
+
+QString LauncherItem::fileID() const
+{
+    if (_desktopEntry.isNull()) {
+        return QString();
+    }
+
+    // Retrieve the file ID according to
+    // http://standards.freedesktop.org/desktop-entry-spec/latest/ape.html
+    QRegularExpression re(".*applications/(.*.desktop)");
+    QRegularExpressionMatch match = re.match(_desktopEntry->fileName());
+    if (!match.hasMatch()) {
+        return filename();
+    }
+
+    QString id = match.captured(1);
+    id.replace('/', '-');
+    return id;
+}
+
+QString LauncherItem::filename() const
+{
+    QString filename = filePath();
+    int sep = filename.lastIndexOf('/');
+    if (sep == -1)
+        return QString();
+
+    return filename.mid(sep+1);
+}
+
+QString LauncherItem::exec() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->exec() : QString();
+}
+
+QString LauncherItem::title() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->name() : QString();
+}
+
+QString LauncherItem::entryType() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->type() : QString();
+}
+
+QString LauncherItem::iconId() const
+{
+    if (!_customIconFilename.isEmpty()) {
+        return QString("%1#serial=%2").arg(_customIconFilename).arg(_serial);
+    }
+
+    return getOriginalIconId();
+}
+
+QStringList LauncherItem::desktopCategories() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->categories() : QStringList();
+}
+
+QString LauncherItem::titleUnlocalized() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->nameUnlocalized() : QString();
+}
+
+bool LauncherItem::shouldDisplay() const
+{
+    return !_desktopEntry.isNull() && !_desktopEntry->noDisplay();
+}
+
+bool LauncherItem::isValid() const
+{
+    return !_desktopEntry.isNull() && _desktopEntry->isValid();
+}
+
+bool LauncherItem::isLaunching() const
+{
+    return _isLaunching;
+}
+
+void LauncherItem::setIsLaunching(bool isLaunching)
+{
+    if (isLaunching) {
+        // This is a failsafe to allow launching again after 5 seconds in case the application crashes on startup and no window is ever created
+        _launchingTimeout.start(5000, this);
+    } else {
+        _launchingTimeout.stop();
+    }
+    if (_isLaunching != isLaunching) {
+        _isLaunching = isLaunching;
+        emit this->isLaunchingChanged();
+    }
+}
+
+void LauncherItem::launchApplication()
+{
+    if (_desktopEntry.isNull())
+        return;
+
+    LAUNCHER_DEBUG("launching exec line for" << _desktopEntry->name());
+
+    // Get the command text from the desktop entry
+    QString commandText = _desktopEntry->exec();
+
+    // Take care of the freedesktop standards things
+
+    commandText.replace(QRegularExpression("%k"), filePath());
+    commandText.replace(QRegularExpression("%c"), _desktopEntry->name());
+    commandText.remove(QRegularExpression("%[fFuU]"));
+
+    if (!_desktopEntry->icon().isEmpty())
+        commandText.replace(QRegularExpression("%i"), QString("--icon ") + _desktopEntry->icon());
+
+    // DETAILS: http://standards.freedesktop.org/desktop-entry-spec/latest/index.html
+    // DETAILS: http://standards.freedesktop.org/desktop-entry-spec/latest/ar01s06.html
+
+    QStringList commandTokens = QProcess::splitCommand(QStringView(commandText));
+    // Launch the application
+    QProcess::startDetached(commandTokens.takeFirst(), commandTokens);
+
+    setIsLaunching(true);
+}
+
+bool LauncherItem::isStillValid()
+{
+    // Force a reload of _desktopEntry
+    setFilePath(filePath());
+    return isValid();
+}
+
+QString LauncherItem::getOriginalIconId() const
+{
+    return !_desktopEntry.isNull() ? _desktopEntry->icon() : QString();
+}
+
+void LauncherItem::setIconFilename(const QString &path)
+{
+    _customIconFilename = path;
+    if (!path.isEmpty()) {
+        _serial++;
+    }
+    emit itemChanged();
+}
+
+QString LauncherItem::iconFilename() const
+{
+    return _customIconFilename;
+}
+
+void LauncherItem::setCustomTitle(QString customTitle)
+{
+    if (_customTitle != customTitle) {
+        _customTitle = customTitle;
+        emit itemChanged();
+    }
+}
+
+QString LauncherItem::readValue(const QString &key) const
+{
+    if (_desktopEntry.isNull())
+        return QString();
+
+    return _desktopEntry->value("Desktop Entry", key);
+}
+
+void LauncherItem::timerEvent(QTimerEvent *event)
+{
+    if (event->timerId() == _launchingTimeout.timerId()) {
+        setIsLaunching(false);
+    } else {
+        QObject::timerEvent(event);
+    }
+}

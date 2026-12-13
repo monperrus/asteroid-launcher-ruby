@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="bqi">
+<context>
+    <name></name>
+    <message id="id-btagent-authorize">
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="158"/>
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="170"/>
+        <source>Authorize:</source>
+        <translation>هشتن:</translation>
+    </message>
+    <message id="id-btagent-confirm">
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="182"/>
+        <source>Confirm:</source>
+        <translation>تاییڌ:</translation>
+    </message>
+    <message id="id-btagent-passkey">
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="194"/>
+        <source>Pass Key:</source>
+        <translation>رزم:</translation>
+    </message>
+    <message id="id-btagent-enterkey">
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="210"/>
+        <source>Enter Key</source>
+        <translation>زیڌن رزم</translation>
+    </message>
+    <message id="id-btagent-pincode">
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="218"/>
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="230"/>
+        <source>PIN Code:</source>
+        <translation>رزم پین:</translation>
+    </message>
+    <message id="id-btagent-enter-pincode">
+        <location filename="../src/qml/misc/BluetoothAgent.qml" line="235"/>
+        <source>Enter PIN Code</source>
+        <translation>زیڌن رزم پین</translation>
+    </message>
+    <message id="id-snooze">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="115"/>
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="157"/>
+        <source>Snooze</source>
+        <translation>تعویق</translation>
+    </message>
+    <message id="id-dismiss-all">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="123"/>
+        <source>Dismiss all</source>
+        <translation>دیر رؽڌن پوی</translation>
+    </message>
+    <message id="id-dismiss">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="138"/>
+        <location filename="../src/qml/notifications/NotificationView.qml" line="161"/>
+        <source>Dismiss</source>
+        <translation>دیر رؽڌن</translation>
+    </message>
+    <message id="id-now">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="58"/>
+        <location filename="../src/qml/notifications/NotificationView.qml" line="63"/>
+        <source>Now</source>
+        <translation>سکو</translation>
+    </message>
+    <message id="id-minute-abbrev">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="63"/>
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="168"/>
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="179"/>
+        <location filename="../src/qml/notifications/NotificationView.qml" line="68"/>
+        <source>m</source>
+        <translation>د</translation>
+    </message>
+    <message id="id-hour-abbrev">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="68"/>
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="190"/>
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="201"/>
+        <location filename="../src/qml/notifications/NotificationView.qml" line="73"/>
+        <source>h</source>
+        <translation>س</translation>
+    </message>
+    <message id="id-day-abbrev">
+        <location filename="../src/qml/notifications/NotificationActions.qml" line="72"/>
+        <location filename="../src/qml/notifications/NotificationView.qml" line="77"/>
+        <source>d</source>
+        <translation>ر</translation>
+    </message>
+    <message id="id-no-notifications">
+        <location filename="../src/qml/notifications/NotificationsPanel.qml" line="156"/>
+        <source>No notifications</source>
+        <translation>بؽ وارسۊوی</translation>
+    </message>
+    <message id="id-today">
+        <location filename="../src/qml/today/Today.qml" line="136"/>
+        <source>Today</source>
+        <translation>ٱمرۊز</translation>
+    </message>
+    <message id="id-no-events-today">
+        <location filename="../src/qml/today/Today.qml" line="207"/>
+        <source>No events today</source>
+        <translation>ٱمرۊز تفاقی نؽ</translation>
+    </message>
+    <message id="id-date-page">
+        <location filename="../src/qml/firstrun/FirstRunConfig.qml" line="201"/>
+        <source>Date</source>
+        <translation>ویرگار</translation>
+    </message>
+    <message id="id-add-alarm">
+        <location filename="../src/qml/firstrun/FakeAlarmclock.qml" line="85"/>
+        <source>Add an alarm</source>
+        <translation>ٱووردن هوشدار</translation>
+    </message>
+    <message id="id-time">
+        <location filename="../src/qml/firstrun/FakeAlarmclock.qml" line="125"/>
+        <source>Time</source>
+        <translation>زمووݩ</translation>
+    </message>
+    <message id="id-language-page">
+        <location filename="../src/qml/firstrun/FirstRunConfig.qml" line="171"/>
+        <source>Language</source>
+        <translation>زووݩ</translation>
+    </message>
+    <message id="id-time-page">
+        <location filename="../src/qml/firstrun/FirstRunConfig.qml" line="190"/>
+        <source>Time</source>
+        <translation>زمووݩ</translation>
+    </message>
+    <message id="id-tutorial-welcome-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="60"/>
+        <source>Welcome.</source>
+        <translation>خش ٱوۊڌین.</translation>
+    </message>
+    <message id="id-tutorial-welcome-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="62"/>
+        <source>This is AsteroidOS.</source>
+        <translation>یو سیستوم عامل ٱستروید هڌ.</translation>
+    </message>
+    <message id="id-tutorial-indicators-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="73"/>
+        <source>Indicators</source>
+        <translation>نشووݩ گرا</translation>
+    </message>
+    <message id="id-tutorial-indicators-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="75"/>
+        <source>show you possible gestures.</source>
+        <translation>نشووݩ داڌن هرکات مووجۊد و ایسا.</translation>
+    </message>
+    <message id="id-tutorial-notifications-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="93"/>
+        <source>Notifications</source>
+        <translation>وارسۊویا</translation>
+    </message>
+    <message id="id-tutorial-notifications-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="95"/>
+        <source>can be accessed on the left.</source>
+        <translation>ز سمت چپ من دسرس هڌن.</translation>
+    </message>
+    <message id="id-tutorial-today-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="122"/>
+        <source>Today&apos;s Events</source>
+        <translation>تفاقا ٱمرۊز</translation>
+    </message>
+    <message id="id-tutorial-today-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="124"/>
+        <source>are on the right.</source>
+        <translation>من سمت راست هڌن.</translation>
+    </message>
+    <message id="id-tutorial-quicksettings-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="171"/>
+        <source>Quick Settings</source>
+        <translation>سامووا زل</translation>
+    </message>
+    <message id="id-tutorial-quicksettings-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="173"/>
+        <source>are up here.</source>
+        <translation>ایچو هڌن.</translation>
+    </message>
+    <message id="id-tutorial-applications-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="220"/>
+        <source>Apps</source>
+        <translation>برنومه یل</translation>
+    </message>
+    <message id="id-tutorial-applications-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="222"/>
+        <source>are down there.</source>
+        <translation>ای بلم هڌن.</translation>
+    </message>
+    <message id="id-tutorial-startapp-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="269"/>
+        <source>Start an app</source>
+        <translation>گۊشیڌن ی برنومه وا لمس</translation>
+    </message>
+    <message id="id-tutorial-startapp-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="271"/>
+        <source>by pressing its icon.</source>
+        <translation>وا فشار داڌن آیکون هو.</translation>
+    </message>
+    <message id="id-tutorial-leaveapp-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="334"/>
+        <source>Leave an app</source>
+        <translation>ز برنومه زنین و در</translation>
+    </message>
+    <message id="id-tutorial-leaveapp-subtitle">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="336"/>
+        <source>following a rightward gesture.</source>
+        <oldsource>following a rightward gesture</oldsource>
+        <translation>و دین ی هرکت و سمت راست.</translation>
+    </message>
+    <message id="id-tutorial-enjoy-title">
+        <location filename="../src/qml/firstrun/Tutorial.qml" line="400"/>
+        <source>Enjoy!</source>
+        <translation>کیف بۊکۊنین!</translation>
+    </message>
+    <message id="qtn_ap_lipstick">
+        <location filename="../lipstick/src/homeapplication.cpp" line="78"/>
+        <source>System</source>
+        <translation>سیستوم</translation>
+    </message>
+    <message id="qtn_ener_charging">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="212"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="142"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="166"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="181"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="258"/>
+        <source>Charging</source>
+        <translation>هونی شارژ ابۊ</translation>
+    </message>
+    <message id="qtn_ener_charcomp">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="216"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="114"/>
+        <source>Charging complete</source>
+        <translation>شارژ پور وابی</translation>
+    </message>
+    <message id="qtn_ener_remcha">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="220"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="172"/>
+        <source>Disconnect charger from power supply to save energy</source>
+        <translation>سی زفت کردن انرژی شارژر ن جوڌا کۊنین</translation>
+    </message>
+    <message id="qtn_ener_repcharger">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="224"/>
+        <source>Not charging. Adjust or recycle charger.</source>
+        <translation>شارژ نؽبۊ. شارژر ن سامووݩ کۊنین یا دووارته بزنینس.</translation>
+    </message>
+    <message id="qtn_ener_rebatt">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="228"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="129"/>
+        <source>Recharge battery</source>
+        <translation>قوبه ن شارژ کۊنین</translation>
+    </message>
+    <message id="qtn_ener_ent_psnote">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="232"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="205"/>
+        <source>Entering power save mode</source>
+        <translation>هونی اروه من هالت زفت کردن نیرۊ</translation>
+    </message>
+    <message id="qtn_ener_exit_psnote">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="236"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="213"/>
+        <source>Exiting power save mode</source>
+        <translation>هونی ز من هالت زفت کردن نیرۊ و در ازنه</translation>
+    </message>
+    <message id="qtn_ener_lowbatt">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="240"/>
+        <location filename="../lipstick/tests/ut_batterynotifier/ut_batterynotifier.cpp" line="101"/>
+        <source>Low battery level</source>
+        <translation>سئت بلم قوبه</translation>
+    </message>
+    <message id="qtn_ener_nopowcharge">
+        <location filename="../lipstick/src/notifications/batterynotifier.cpp" line="244"/>
+        <source>Power input below charging threshold</source>
+        <translation>نیرۊ و من ٱووڌنی کم تر ز آستووه شارژ وابیڌن هڌ</translation>
+    </message>
+    <message id="qtn_memu_memlow_notification_src">
+        <location filename="../lipstick/src/notifications/diskspacenotifier.cpp" line="56"/>
+        <source>Storage space running out.</source>
+        <translation>جاگه زفت کردن هونی تموم ابۊ.</translation>
+    </message>
+    <message id="qtn_shut_high_temp_warning">
+        <location filename="../lipstick/src/notifications/thermalnotifier.cpp" line="34"/>
+        <location filename="../lipstick/tests/ut_thermalnotifier/ut_thermalnotifier.cpp" line="78"/>
+        <source>Device getting hot. Close all apps.</source>
+        <translation>دسگا هونی داغ ابۊ. پوی برنومه یل ن بووندین.</translation>
+    </message>
+    <message id="qtn_shut_high_temp_alert">
+        <location filename="../lipstick/src/notifications/thermalnotifier.cpp" line="38"/>
+        <location filename="../lipstick/tests/ut_thermalnotifier/ut_thermalnotifier.cpp" line="84"/>
+        <source>Device overheating. Turn it off.</source>
+        <translation>دسگا قلوه ز هندا خوس داغ وابیڌه. خامۊشس کۊنین.</translation>
+    </message>
+    <message id="qtn_shut_low_temp_warning">
+        <location filename="../lipstick/src/notifications/thermalnotifier.cpp" line="42"/>
+        <location filename="../lipstick/tests/ut_thermalnotifier/ut_thermalnotifier.cpp" line="90"/>
+        <source>The device is too cold</source>
+        <translation>دسگا قلوه سرد هڌ</translation>
+    </message>
+    <message id="qtn_shut_high_temp">
+        <location filename="../lipstick/src/shutdownscreen.cpp" line="79"/>
+        <location filename="../lipstick/tests/ut_shutdownscreen/ut_shutdownscreen.cpp" line="101"/>
+        <source>Temperature too high. Device shutting down.</source>
+        <translation>دما قلوه وا روء هڌ. دسگا خامۊش ابۊ.</translation>
+    </message>
+    <message id="qtn_shut_unplug_usb">
+        <location filename="../lipstick/src/shutdownscreen.cpp" line="84"/>
+        <location filename="../lipstick/tests/ut_shutdownscreen/ut_shutdownscreen.cpp" line="108"/>
+        <source>USB cable plugged in. Unplug it to shut down device.</source>
+        <translation>کابل یۊ اس بی منپیز هڌ. سی کۊر کردن دسگا، جوڌاس کۊنین.</translation>
+    </message>
+    <message id="qtn_shut_batt_empty">
+        <location filename="../lipstick/src/shutdownscreen.cpp" line="89"/>
+        <location filename="../lipstick/tests/ut_shutdownscreen/ut_shutdownscreen.cpp" line="115"/>
+        <source>Battery empty. Device shutting down.</source>
+        <translation>قوبه پتی هڌ. دسگا خامۊش ابۊ.</translation>
+    </message>
+    <message id="qtn_usb_device_locked">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="103"/>
+        <source>Unlock device first</source>
+        <translation>ٱول، چفت دسگا ن بۊگۊشین</translation>
+    </message>
+    <message id="qtn_usb_disconnected">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="127"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="180"/>
+        <source>USB cable disconnected</source>
+        <translation>کابل یۊ اس بی قت وابی</translation>
+    </message>
+    <message id="qtn_usb_connection_sharing_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="132"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="189"/>
+        <source>USB tethering in use</source>
+        <translation>هونی اشتراک یۊ اس بی ن و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_mtp_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="135"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="185"/>
+        <source>MTP mode in use</source>
+        <translation>هونی MTP ن و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_storage_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="138"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="183"/>
+        <source>Mass storage in use</source>
+        <translation>زفت کردن ٱنبۊه ن هونی و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_sdk_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="141"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="184"/>
+        <source>SSH mode in use</source>
+        <translation>SSH ن هونی و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_sync_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="144"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="181"/>
+        <source>Sync-and-connect in use</source>
+        <translation>هونی منپیز وو هوم گوم کردن ن و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_adb_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="147"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="186"/>
+        <source>ADB mode in use</source>
+        <translation>ADB ن هونی و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_diag_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="150"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="187"/>
+        <source>Diag mode in use</source>
+        <translation>عیو جۊری ن هونی و کار اگره</translation>
+    </message>
+    <message id="qtn_usb_host_mode_active">
+        <location filename="../lipstick/src/usbmodeselector.cpp" line="153"/>
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="188"/>
+        <source>USB switched to host mode (OTG)</source>
+        <translation>یۊ اس بی و هالت میزبووݩ (OTG) آلشت وابی</translation>
+    </message>
+    <message id="qtn_usb_filessystem_inuse">
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="233"/>
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="qtn_usb_mount_failed">
+        <location filename="../lipstick/tests/ut_usbmodeselector/ut_usbmodeselector.cpp" line="237"/>
+        <source></source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+</TS>
