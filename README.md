@@ -3,11 +3,11 @@
 An AsteroidOS launcher: [asteroid-launcher](https://github.com/AsteroidOS/asteroid-launcher)
 at the version the nightly ships (`UPSTREAM`), plus these changes:
 
+- Quick panel: one sound tile. Its tap is the sound switch: off keeps the sound card
+  down; on, apps bring it up when they play and it goes down after 3 min of silence
+  (watch-audio, from asteroid-sawfish-audio).
 - Today panel (swipe right from the watchface): today and the next 14 days, one
   header per day; events that have ended are hidden.
-- Quick panel: an audio toggle that starts and stops `watch-audio.service`; its
-  state comes from the dconf key `/desktop/asteroid/quickpanel/watch-audio-state`,
-  which the service's scripts write.
 - Notifications panel: notifications restored at startup no longer break it
   (upstream since as AsteroidOS/asteroid-launcher#316, not yet in the shipped version).
 

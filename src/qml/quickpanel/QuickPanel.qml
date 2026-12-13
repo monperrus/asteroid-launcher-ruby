@@ -235,7 +235,9 @@ Item {
 
     // Watch audio (sawfish): a root unit brings the sound card up and down;
     // polkit lets ceres start and stop that one unit; its scripts report the
-    // state in watchAudioState.
+    // state in watchAudioState. Apps start it when they play (watch-audio-ensure),
+    // it stops after 3 min without a stream (watch-audio-idle), and soundOff,
+    // the sound tile's switch, keeps it down: apps may not start it then.
     DBusInterface {
         id: systemdDBus
         bus: DBus.SystemBus
@@ -248,6 +250,12 @@ Item {
         id: watchAudioState
         key: "/desktop/asteroid/quickpanel/watch-audio-state"
         defaultValue: "inactive"
+    }
+
+    ConfigurationValue {
+        id: soundOff
+        key: "/desktop/asteroid/quickpanel/sound-off"
+        defaultValue: false
     }
 
     DBusInterface {
@@ -387,8 +395,7 @@ Item {
             "powerOffToggle": powerOffToggleComponent,
             "rebootToggle": rebootToggleComponent,
             "musicButton": musicButtonComponent,
-            "flashlightButton": flashlightButtonComponent,
-            "audioToggle": audioToggleComponent
+            "flashlightButton": flashlightButtonComponent
         };
 
         if (DeviceSpecs.hasWlan) {
@@ -400,8 +407,7 @@ Item {
 
         const toggles = {};
         for (const key in map) {
-            // audioToggle is newer than the stored dconf map: on unless set to false there
-            if (toggleEnabled.value[key] || (key === "audioToggle" && toggleEnabled.value[key] !== false)) {
+            if (toggleEnabled.value[key]) {
                 toggles[key] = map[key];
             }
         }
@@ -500,13 +506,7 @@ Item {
         }
 
         readonly property var allToggles: {
-            // audioToggle is newer than the stored dconf list: shown after the sound toggle when absent
-            let ids = sliderToggles.value.slice()
-            if (ids.indexOf("audioToggle") < 0) {
-                const at = ids.indexOf("soundToggle")
-                ids.splice(at < 0 ? ids.length : at + 1, 0, "audioToggle")
-            }
-            return ids
+            return sliderToggles.value
                 .map(id => toggleRegistry[id])
                 .filter(Boolean)
         }
@@ -857,42 +857,6 @@ Item {
     }
 
     Component {
-        id: audioToggleComponent
-        QuickPanelToggle {
-            id: audioToggle
-            icon: "ios-mic-outline"
-            checkable: true
-            // Written as ceres by watch-audio.service's scripts: activating, active,
-            // deactivating, inactive. A dconf key rather than the unit's ActiveState:
-            // this Nemo.DBus returns D-Bus variants to QML unconverted.
-            readonly property string unitState: watchAudioState.value
-            property string pending: ""   // "on"/"off" between a tap and the scripts' answer
-            readonly property bool busy: pending !== "" || unitState === "activating" || unitState === "deactivating"
-            checked: pending === "on" || (pending === "" && (unitState === "active" || unitState === "activating"))
-            opacity: busy ? 0.5 : 1.0
-
-            onUnitStateChanged: if (unitState === "active" || unitState === "inactive") pending = ""
-
-            onClicked: {
-                if (busy) return
-                const start = !(unitState === "active")
-                pending = start ? "on" : "off"
-                pendingTimeout.restart()
-                systemdDBus.call(start ? "StartUnit" : "StopUnit", ["watch-audio.service", "replace"])
-            }
-
-            Timer { id: pendingTimeout; interval: 30000; onTriggered: audioToggle.pending = "" }
-
-            // After a reboot the unit is not loaded (GetUnit fails) while the key may
-            // still say active from before: correct it.
-            Component.onCompleted: systemdDBus.typedCall("GetUnit",
-                [{ "type": "s", "value": "watch-audio.service" }],
-                function (path) {},
-                function (error) { if (watchAudioState.value !== "inactive") watchAudioState.value = "inactive" })
-        }
-    }
-
-    Component {
         id: soundToggleComponent
         QuickPanelToggle {
             id: soundToggle
@@ -903,33 +867,48 @@ Item {
             rangeStepSize: 10
             scrubWidth: rootitem.width
 
-            icon: preMuteLevel.value > 0 || volume === 0 ? "ios-sound-indicator-mute" :
+            // The tap is the sound switch: off = sound card down and no app may
+            // start it (sawfish, watch-audio). The volume needs PulseAudio, which
+            // runs only while the card is up: with it down until an app asks,
+            // the icon cannot show the volume. Cinema mode's mute (preMuteLevel)
+            // reads as volume 0.
+            readonly property bool cardUp: watchAudioState.value === "active"
+            readonly property bool busy: watchAudioState.value === "activating" || watchAudioState.value === "deactivating"
+            opacity: busy ? 0.5 : 1.0
+
+            icon: soundOff.value ? "ios-sound-indicator-mute" :
+                  !cardUp ? "ios-sound-indicator-mid" :
                   volume > 70 ? "ios-sound-indicator-high" :
                   volume > 30 ? "ios-sound-indicator-mid" :
                   volume > 0 ? "ios-sound-indicator-low" : "ios-sound-indicator-off"
 
-            // checked reflects mute state only — volume at 0% while unmuted
-            // is silent but not muted and should not deactivate the toggle
-            checked: !(preMuteLevel.value > 0 || volume === 0)
+            checked: !soundOff.value
+
+            // After a reboot the unit is not loaded (GetUnit fails) while the state
+            // key may still say active from before: correct it.
+            Component.onCompleted: systemdDBus.typedCall("GetUnit",
+                [{ "type": "s", "value": "watch-audio.service" }],
+                function (path) {},
+                function (error) { if (watchAudioState.value !== "inactive") watchAudioState.value = "inactive" })
 
             onClicked: {
                 if (wasScrubbing) { wasScrubbing = false; return }
-                const tempVolume = volume
-                let targetVolume = preMuteLevel.value
-                if (tempVolume === 0 && targetVolume === 0) targetVolume = 100
-                setVolume(targetVolume)
-                preMuteLevel.value = tempVolume
-                if (targetVolume > 0) soundDelayTimer.start()
+                soundOff.value = !soundOff.value
+                if (soundOff.value)
+                    systemdDBus.call("StopUnit", ["watch-audio.service", "replace"])
             }
 
             rangeValue: volume
             onRangeValueChanged: {
                 if (scrubbing) {
-                    // Scrubbing to any value > 0 while muted clears the mute
-                    // state — the user is explicitly setting a volume level
-                    if (rangeValue > 0 && preMuteLevel.value > 0) {
+                    // Setting a volume is asking for sound: switch it on and bring
+                    // the card up; the level applies once PulseAudio runs.
+                    if (rangeValue > 0 && soundOff.value)
+                        soundOff.value = false
+                    if (rangeValue > 0 && preMuteLevel.value > 0)
                         preMuteLevel.value = 0
-                    }
+                    if (!cardUp && !busy && !soundOff.value)
+                        systemdDBus.call("StartUnit", ["watch-audio.service", "replace"])
                     setVolume(rangeValue)
                 }
             }
