@@ -7,7 +7,8 @@ set -eu
 umask 022   # modes in the package are the modes on the watch
 sdk=$(cd "$1" && pwd)
 build=$(cd "$2" && pwd)
-out=$3
+mkdir -p "$3"
+out=$(cd "$3" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
 src=$(cd "$here/.." && pwd)
 t=$sdk/sysroots/armv7vehf-neon-oe-linux-gnueabi
@@ -49,7 +50,6 @@ install -m 755 "$here/files/postinst" "$here/files/postrm" "$c/"
 echo 2.0 >"$work/debian-binary"
 tar --owner=0 --group=0 --numeric-owner -czf "$work/control.tar.gz" -C "$c" .
 tar --owner=0 --group=0 --numeric-owner --mode=go-w,a+rX -czf "$work/data.tar.gz" -C "$d" .
-mkdir -p "$out"
 ipk=$out/asteroid-launcher-ruby_${version}_armv7vehf-neon.ipk
 rm -f "$ipk"
 (cd "$work" && ar rc "$ipk.tmp" debian-binary control.tar.gz data.tar.gz)
