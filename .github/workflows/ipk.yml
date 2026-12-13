@@ -1,0 +1,49 @@
+# Every push to main: test the selector, cross-build with the public AsteroidOS
+# SDK, and attach the ipk to a release tagged build-<sha>.
+name: ipk
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ipk:
+    runs-on: ubuntu-24.04
+    env:
+      SDK_URL: https://release.asteroidos.org/nightlies/sdk
+      SDK_SH: oecore-meta-toolchain-qt6-x86_64-armv7vehf-neon-sturgeon-toolchain-nodistro.0.sh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Test the selector
+        run: sh tests/test-select.sh
+      - name: Make room for the SDK (11 GB installed)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: SDK checksum
+        run: curl -fsS "$SDK_URL/SHA512SUMS" | grep " $SDK_SH\$" > sdk.sha512
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sdk-installer
+          key: sdk-${{ hashFiles('sdk.sha512') }}
+      - name: Install the SDK
+        run: |
+          mkdir -p "$RUNNER_TEMP/sdk-installer"
+          cd "$RUNNER_TEMP/sdk-installer"
+          sha512sum -c "$GITHUB_WORKSPACE/sdk.sha512" 2>/dev/null || curl -fsS -o "$SDK_SH" "$SDK_URL/$SDK_SH"
+          sha512sum -c "$GITHUB_WORKSPACE/sdk.sha512"
+          sh "$SDK_SH" -y -d "$RUNNER_TEMP/sdk" > /dev/null
+      - name: Feed packages into the sysroot
+        run: sh packaging/sysroot.sh "$RUNNER_TEMP/sdk/sysroots/armv7vehf-neon-oe-linux-gnueabi"
+      - name: Build
+        run: sh packaging/build.sh "$RUNNER_TEMP/sdk" "$RUNNER_TEMP/build"
+      - name: Package
+        run: sh packaging/build-ipk.sh "$RUNNER_TEMP/sdk" "$RUNNER_TEMP/build" out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse --short=10 HEAD)
+          gh release create "build-$sha" out/*.ipk --target "$GITHUB_SHA" \
+            --title "build-$sha" --notes "$(git log -1 --format='%s%n%n%b')"
