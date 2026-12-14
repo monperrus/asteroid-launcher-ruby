@@ -47,5 +47,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(git rev-parse --short=10 HEAD)
+          # A commit built from a branch (workflow_dispatch) already has its release.
+          if gh release view "build-$sha" >/dev/null 2>&1; then exit 0; fi
           gh release create "build-$sha" out/*.ipk --target "$GITHUB_SHA" \
             --title "build-$sha" --notes "$(git log -1 --format='%s%n%n%b')"
