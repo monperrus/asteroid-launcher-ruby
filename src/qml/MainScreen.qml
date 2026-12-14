@@ -314,36 +314,56 @@ Item {
         id: nightstandMode
         readonly property bool active: ready || nightstandDelayTimer.running
         readonly property bool ready: nightstandEnabled.value && mceChargerType.type != MceChargerType.None
-        property int oldBrightness: 100
-        // mce keeps lowPowerModeEnabled across restarts, and onReadyChanged only
-        // writes it on a charger change: a launcher (or watch) restarted while
-        // in nightstand would leave mce's AOD on after an unplug it never saw.
-        // Set it from the settings once every ConfigurationValue has loaded.
-        Component.onCompleted: Qt.callLater(function() {
-            displaySettings.lowPowerModeEnabled = ready ? nightstandAlwaysOnDisplay.value
-                                                        : alwaysOnDisplay.value
-        })
+        // mce keeps the brightness and the low power mode (AOD) across restarts,
+        // and the launcher writes them only on a charger change: a launcher or
+        // watch restarted in nightstand would miss the unplug, keep the AOD on
+        // and take the dimmed brightness for the one to restore. So the
+        // brightness to restore is kept in dconf, and once DisplaySettings has
+        // read mce (its get is asynchronous, and a set equal to its not yet
+        // loaded default is dropped) the startup applies the current state.
+        function enter() {
+            if (savedBrightness.value < 0)
+                savedBrightness.value = displaySettings.brightness
+            displaySettings.brightness = nightstandBrightness.value
+            displaySettings.lowPowerModeEnabled = nightstandAlwaysOnDisplay.value
+        }
+        function leave() {
+            if (savedBrightness.value >= 0) {
+                displaySettings.brightness = savedBrightness.value
+                savedBrightness.value = -1
+            }
+            displaySettings.lowPowerModeEnabled = alwaysOnDisplay.value
+        }
+        ConfigurationValue {
+            id: savedBrightness
+            key: "/desktop/asteroid/nightstand/saved-brightness"
+            defaultValue: -1
+        }
+        Timer {
+            id: startupTimer
+            interval: 2000
+            running: true
+            onTriggered: nightstandMode.ready ? nightstandMode.enter() : nightstandMode.leave()
+        }
         onReadyChanged: {
+            if (startupTimer.running)
+                return
             if (ready) {
                 if (nightstandDelayTimer.running) {
                     // timer was holding off, so cancel timer
                     nightstandDelayTimer.stop()
                 } else {
-                    // enter nightstand mode
-                    oldBrightness = displaySettings.brightness
-                    displaySettings.brightness = nightstandBrightness.value
-                    displaySettings.lowPowerModeEnabled = nightstandAlwaysOnDisplay.value
+                    enter()
                 }
             } else {
                 if (nightstandEnabled.value) {
                     // start off-charger timer
                     nightstandDelayTimer.restart()
                 } else {
-                    // mode disabled, so 
+                    // mode disabled, so
                     // exit nightstand mode immediately
                     nightstandDelayTimer.stop()
-                    displaySettings.brightness = oldBrightness
-                    displaySettings.lowPowerModeEnabled = alwaysOnDisplay.value
+                    leave()
                 }
             }
         }
@@ -351,11 +371,7 @@ Item {
             id: nightstandDelayTimer
             interval: nightstandDelay.value * 1000
             repeat: false
-            onTriggered: {
-                // timer expired, so restore brightness
-                displaySettings.brightness = nightstandMode.oldBrightness
-                displaySettings.lowPowerModeEnabled = alwaysOnDisplay.value
-            }
+            onTriggered: nightstandMode.leave()
         }
     }
 

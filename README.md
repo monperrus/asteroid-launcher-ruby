@@ -58,7 +58,9 @@ packaging/build.sh ~/asteroid-sdk build
 packaging/build-ipk.sh ~/asteroid-sdk build out
 ```
 
-`tests/test-select.sh` checks the selector on the host.
+`tests/test-select.sh` checks the selector on the host. `tests/test-aod-startup.sh`
+checks, on a watch over adb, that a launcher restart sets the always-on display
+from the setting (mce keeps its own copy across restarts).
 
 ## License
 
