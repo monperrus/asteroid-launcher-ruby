@@ -315,6 +315,14 @@ Item {
         readonly property bool active: ready || nightstandDelayTimer.running
         readonly property bool ready: nightstandEnabled.value && mceChargerType.type != MceChargerType.None
         property int oldBrightness: 100
+        // mce keeps lowPowerModeEnabled across restarts, and onReadyChanged only
+        // writes it on a charger change: a launcher (or watch) restarted while
+        // in nightstand would leave mce's AOD on after an unplug it never saw.
+        // Set it from the settings once every ConfigurationValue has loaded.
+        Component.onCompleted: Qt.callLater(function() {
+            displaySettings.lowPowerModeEnabled = ready ? nightstandAlwaysOnDisplay.value
+                                                        : alwaysOnDisplay.value
+        })
         onReadyChanged: {
             if (ready) {
                 if (nightstandDelayTimer.running) {
