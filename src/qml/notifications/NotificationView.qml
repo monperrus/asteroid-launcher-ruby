@@ -29,7 +29,6 @@
 
 import QtQuick
 import org.asteroid.controls
-import Nemo.Ngf
 
 MouseArea {
     id: view
@@ -39,17 +38,11 @@ MouseArea {
     property bool forbidTop: column.y < 0
     property real prevY: 0
 
-    NonGraphicalFeedback {
-        id: notifSound
-        event: "notification"
-    }
-
     onNotificationChanged: {
         if(notification !== undefined && notification !== null) {
             appName.text = notification.appName
             summary.text = notification.summary
             body.text = notification.body
-            notifSound.play()
             updateTimestamp()
         }
     }
