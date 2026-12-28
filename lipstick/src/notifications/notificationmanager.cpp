@@ -78,7 +78,7 @@ const char *NotificationManager::HINT_MAX_CONTENT_LINES = "x-nemo-max-content-li
 const char *NotificationManager::HINT_RESTORED = "x-nemo-restored";
 
 // Exported for unit test:
-int MaxNotificationRestoreCount = 1000;
+int MaxNotificationRestoreCount = 50;
 
 namespace {
 
