@@ -22,6 +22,7 @@ at the version the nightly ships (`UPSTREAM`), plus these changes:
   go to the application as before, and one that uses the hold itself keeps it
   (`lowerButtonHoldUsers` in `compositor.qml`). Needs Qt's evdev keyboard plugin to send the
   button as `Qt.Key_Open`.
+- The swipe from the left edge no longer closes the application; the one from the top edge does.
 
 History: the first commit is the upstream tree, squashed; each later commit is
 one change. A newer upstream comes in the same way, with the changes rebased on it.

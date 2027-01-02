@@ -104,7 +104,7 @@ Item {
         z: 5
         anchors.fill: parent
         acceptsDown: true
-        acceptsRight: comp != null && comp.topmostWindow != null && !comp.topmostWindowRequestsGesturesDisabled
+        acceptsRight: false // holding the lower button closes the application instead
 
         property real swipeThreshold: 0.15
 
