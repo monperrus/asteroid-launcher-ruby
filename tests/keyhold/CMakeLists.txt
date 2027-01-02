@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(keyhold-test CXX)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Gui Test)
+set(utilities ${CMAKE_CURRENT_SOURCE_DIR}/../../lipstick/src/utilities)
+add_executable(test_keyhold test_keyhold.cpp ${utilities}/keyhold.cpp ${utilities}/keyhold.h)
+target_include_directories(test_keyhold PRIVATE ${utilities})
+target_link_libraries(test_keyhold Qt6::Gui Qt6::Test)

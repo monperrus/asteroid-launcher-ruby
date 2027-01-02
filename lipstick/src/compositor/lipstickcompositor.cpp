@@ -22,6 +22,7 @@
 #include "homeapplication.h"
 #include "lipstickcompositor.h"
 #include "lipstickcompositorwindow.h"
+#include "keyhold.h"
 #include "lipstickcompositoradaptor.h"
 #include "lipsticksettings.h"
 #include "asteroidgesturesextension.h"
@@ -72,6 +73,10 @@ LipstickCompositor::LipstickCompositor()
 {
     m_window = new QQuickWindow();
     m_window->setColor(Qt::black);
+
+    KeyHold *lowerButton = new KeyHold(Qt::Key_Open, 700, this);
+    m_window->installEventFilter(lowerButton);
+    connect(lowerButton, &KeyHold::held, this, &LipstickCompositor::lowerButtonHeld);
 
     m_output = new QWaylandQuickOutput(this, m_window);
     m_output->setSizeFollowsWindow(true);

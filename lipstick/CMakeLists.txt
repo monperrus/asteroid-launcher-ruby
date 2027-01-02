@@ -5,6 +5,7 @@ set(LIPSTICK_SRC
 	src/lipstickapi.cpp
 	src/utilities/qobjectlistmodel.cpp
 	src/utilities/closeeventeater.cpp
+	src/utilities/keyhold.cpp
 	src/components/launcheritem.cpp
 	src/components/launchermodel.cpp
 	src/components/launchermonitor.cpp

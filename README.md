@@ -18,6 +18,10 @@ at the version the nightly ships (`UPSTREAM`), plus these changes:
 - First run and Bluetooth pairing dialog: the display is held on with mce's blanking
   pause, which ends with the launcher, instead of saved settings that a crash left
   behind (first run: AsteroidOS/asteroid-launcher#305 fixes the same upstream).
+- Lower button: holding it for 0.7 s closes the application in the foreground. Short presses
+  go to the application as before, and one that uses the hold itself keeps it
+  (`lowerButtonHoldUsers` in `compositor.qml`). Needs Qt's evdev keyboard plugin to send the
+  button as `Qt.Key_Open`.
 
 History: the first commit is the upstream tree, squashed; each later commit is
 one change. A newer upstream comes in the same way, with the changes rebased on it.
@@ -66,7 +70,7 @@ packaging/build.sh ~/asteroid-sdk build
 packaging/build-ipk.sh ~/asteroid-sdk build out
 ```
 
-`tests/test-select.sh` checks the selector on the host. `tests/test-aod-startup.sh`
+`tests/test-select.sh` checks the selector on the host, `tests/keyhold` (cmake, Qt 6) the button hold. `tests/test-aod-startup.sh`
 checks, on a watch over adb, that a launcher restart sets the always-on display
 from the setting (mce keeps its own copy across restarts).
 

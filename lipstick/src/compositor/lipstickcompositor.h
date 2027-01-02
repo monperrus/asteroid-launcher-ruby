@@ -155,6 +155,9 @@ signals:
 
     void ambientEnabledChanged();
 
+    // The lower button has been held down; the application got the press too.
+    void lowerButtonHeld();
+
     void completedChanged();
 
 

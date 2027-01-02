@@ -225,6 +225,17 @@ Item {
             }
         }
 
+        // Applications that use a hold of the lower button themselves, by window title
+        readonly property var lowerButtonHoldUsers: ["Claude Voice"]
+
+        onLowerButtonHeld: {
+            var app = comp.topmostWindow
+            if (!app || !app.window || lowerButtonHoldUsers.indexOf(app.window.title) >= 0)
+                return
+            setCurrentWindow(null)
+            Lipstick.compositor.closeClientForWindowId(app.window.windowId)
+        }
+
         onDisplayOff: delayTimer.start()
         onDisplayAboutToBeOn: delayTimer.stop()
 
